@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大立光 3008 — 籌碼面深度分析報告 2026/07/04</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --base:#1e1e2e;--mantle:#181825;--crust:#11111b;
+  --surface0:#313244;--surface1:#45475a;--surface2:#585b70;
+  --overlay0:#6c7086;--overlay1:#7f849c;--overlay2:#9399b2;
+  --subtext0:#a6adc8;--subtext1:#bac2de;--text:#cdd6f4;
+  --lavender:#b4befe;--blue:#89b4fa;--sapphire:#74c7ec;
+  --sky:#89dceb;--teal:#94e2d5;--green:#a6e3a1;
+  --yellow:#f9e2af;--peach:#fab387;--maroon:#eba0ac;
+  --red:#f38ba8;--mauve:#cba6f7;--pink:#f5c2e7;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--base);color:var(--text);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;font-size:14px;line-height:1.6}
+.header{background:var(--mantle);border-bottom:1px solid var(--surface0);padding:24px 32px}
+.header-top{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.stock-badge{background:rgba(203,166,247,.15);border:1px solid rgba(203,166,247,.4);color:var(--mauve);font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:.5px}
+.header-title{font-size:23px;font-weight:700;color:var(--text)}
+.header-meta{display:flex;gap:28px;flex-wrap:wrap}
+.meta-item{display:flex;flex-direction:column;gap:2px}
+.meta-label{font-size:10px;color:var(--overlay1);text-transform:uppercase;letter-spacing:.6px}
+.meta-value{font-size:16px;font-weight:700}
+.mv-down{color:var(--red)}.mv-up{color:var(--green)}.mv-warn{color:var(--yellow)}.mv-dim{color:var(--subtext1)}
+.container{max-width:1200px;margin:0 auto;padding:24px 32px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:860px){.container{grid-template-columns:1fr;padding:16px}}
+.card{background:var(--mantle);border:1px solid var(--surface0);border-radius:12px;padding:20px}
+.card.full{grid-column:1/-1}
+.card-title{font-size:15px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.ct-icon{width:28px;height:28px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.chart-wrap{position:relative;height:300px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--surface0);color:var(--subtext0);text-align:left;padding:7px 12px;font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.5px}
+td{padding:8px 12px;border-bottom:1px solid var(--surface0)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(49,50,68,.5)}
+.up{color:var(--green)}.down{color:var(--red)}.warn{color:var(--yellow)}.dim{color:var(--overlay1)}.muted{color:var(--subtext0)}
+.wave-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.wave-table{table-layout:auto;width:auto;min-width:100%;font-size:12px}
+.wave-table th,.wave-table td{padding:6px 9px;white-space:nowrap}
+.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.t-r{background:rgba(243,139,168,.18);color:var(--red)}
+.t-g{background:rgba(166,227,161,.18);color:var(--green)}
+.t-y{background:rgba(249,226,175,.18);color:var(--yellow)}
+.t-b{background:rgba(137,180,250,.18);color:var(--blue)}
+.t-m{background:rgba(203,166,247,.18);color:var(--mauve)}
+.t-p{background:rgba(250,179,135,.18);color:var(--peach)}
+.t-t{background:rgba(148,226,213,.18);color:var(--teal)}
+.tl{position:relative;padding-left:18px}
+.tl::before{content:'';position:absolute;left:5px;top:0;bottom:0;width:2px;background:var(--surface1)}
+.tl-item{position:relative;padding:0 0 18px 18px}
+.tl-item::before{content:'';position:absolute;left:-13px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--overlay1);border:2px solid var(--base)}
+.tl-item.key::before{background:var(--yellow);width:13px;height:13px;left:-14px;top:5px}
+.tl-item.warn-dot::before{background:var(--red)}
+.tl-item.ok-dot::before{background:var(--green)}
+.tl-date{font-size:11px;color:var(--overlay1);margin-bottom:1px}
+.tl-head{font-weight:700;margin-bottom:4px}
+.tl-body{color:var(--subtext0);font-size:13px;line-height:1.5}
+.tl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.tl-grid-item{position:relative;padding:12px 14px;background:var(--surface0);border-radius:8px;border-left:3px solid var(--overlay1)}
+.tl-grid-item.key{border-left-color:var(--yellow)}
+.tl-grid-item.warn-dot{border-left-color:var(--red)}
+.tl-grid-item.ok-dot{border-left-color:var(--green)}
+.tl-grid .verdict{grid-column:1/-1;margin-top:2px}
+.sl{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:8px;margin-bottom:8px;border-left:3px solid}
+.sl.now{border-color:var(--blue);background:rgba(137,180,250,.07)}
+.sl.s1{border-color:var(--peach);background:rgba(250,179,135,.05)}
+.sl.s2{border-color:var(--yellow);background:rgba(249,226,175,.05)}
+.sl.s3{border-color:var(--green);background:rgba(166,227,161,.06)}
+.sl.s4{border-color:var(--teal);background:rgba(148,226,213,.05)}
+.sl-price{font-size:20px;font-weight:700;margin-top:2px}
+.sl-meta{font-size:11px;color:var(--subtext0);margin-top:2px}
+.cb-row{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.cb-label{width:56px;font-size:12px;color:var(--subtext0);flex-shrink:0}
+.cb-track{flex:1;height:8px;background:var(--surface1);border-radius:4px;overflow:hidden;display:flex}
+.cb-buy{height:100%;background:var(--green);border-radius:4px 0 0 4px}
+.cb-sell{height:100%;background:var(--red);border-radius:0 4px 4px 0;margin-left:auto}
+.cb-net{width:62px;font-size:13px;font-weight:700;text-align:right;flex-shrink:0}
+.verdict{border-left:3px solid var(--yellow);background:rgba(249,226,175,.05);padding:14px 16px;border-radius:0 8px 8px 0;margin-top:14px}
+.verdict.vd-r{border-color:var(--red);background:rgba(243,139,168,.05)}
+.verdict.vd-g{border-color:var(--green);background:rgba(166,227,161,.05)}
+.verdict.vd-b{border-color:var(--blue);background:rgba(137,180,250,.05)}
+.vd-label{font-size:10px;text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px;font-weight:700;color:var(--yellow)}
+.verdict.vd-r .vd-label{color:var(--red)}
+.verdict.vd-g .vd-label{color:var(--green)}
+.verdict.vd-b .vd-label{color:var(--blue)}
+.vd-body{font-size:13px;color:var(--text);line-height:1.6}
+.alert{border:1px solid;border-radius:8px;padding:12px 16px;margin-bottom:12px}
+.alert.aw{border-color:rgba(249,226,175,.35);background:rgba(249,226,175,.07)}
+.alert.ar{border-color:rgba(243,139,168,.35);background:rgba(243,139,168,.07)}
+.alert.ai{border-color:rgba(137,180,250,.35);background:rgba(137,180,250,.07)}
+.alert-t{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.alert.aw .alert-t{color:var(--yellow)}.alert.ar .alert-t{color:var(--red)}.alert.ai .alert-t{color:var(--blue)}
+.alert-b{font-size:13px;color:var(--subtext0);line-height:1.5}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+@media(max-width:700px){.g3{grid-template-columns:1fr}}
+.g3-card{background:var(--surface0);border-radius:8px;padding:16px;border-top:3px solid}
+.g3-label{font-size:10px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;font-weight:700}
+.g3-head{font-size:14px;font-weight:700;color:var(--text);margin-bottom:7px}
+.g3-body{font-size:13px;color:var(--subtext0);line-height:1.5}
+.strat-item{padding:6px 0;border-bottom:1px solid var(--surface1);font-size:13px;color:var(--subtext0);line-height:1.4}
+.strat-item:last-child{border-bottom:none}
+.strat-item strong{color:var(--text);display:block;margin-bottom:2px}
+footer{text-align:center;padding:20px 32px;color:var(--overlay0);font-size:12px;border-top:1px solid var(--surface0);margin-top:4px}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-top">
+    <span class="stock-badge">TW 26</span>
+    <h1 class="header-title">大立光 3008 — 籌碼面深度分析報告</h1>
+  </div>
+  <div class="header-meta">
+    <div class="meta-item">
+      <span class="meta-label">今日收盤（）</span>
+      <span class="meta-value mv-down">$4230.0000 ▼ -1.51%</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">近期盤中高點</span>
+      <span class="meta-value mv-warn">$5360.0</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">籌碼起漲日</span>
+      <span class="meta-value mv-up">20260610</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">起漲至高點漲幅</span>
+      <span class="meta-value mv-up">+25.8%（4130.0 → 5195.0）</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">相對大盤強弱</span>
+      <span class="meta-value mv-down">跑輸（75.88%）</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">整體評分</span>
+      <span class="meta-value mv-dim">6/10（偏多）</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">報告日期</span>
+      <span class="meta-value mv-dim">2026/07/04</span>
+    </div>
+  </div>
+</div>
+<div class="container">
+<div class="card full">
+  <div class="card-title" style="color:var(--blue)">
+    <span class="ct-icon" style="background:rgba(137,180,250,.18)">📈</span>
+    股價走勢 × 成交量（02/23 — 07/03）
+    <span style="margin-left:auto;font-size:11px;color:var(--overlay1);font-weight:400">
+      <span style="color:var(--blue)">■</span> 一般量&nbsp;<span style="color:var(--yellow);margin-left:6px">■</span> 爆量（依當日均量門檻）&nbsp;<span style="color:var(--red);margin-left:6px">■</span> 天量（爆量×3）
+    </span>
+  </div>
+  <div class="chart-wrap"><canvas id="priceChart"></canvas></div>
+</div>
+<div class="card full">
+  <div class="card-title" style="color:var(--blue)">
+    <span class="ct-icon" style="background:rgba(137,180,250,.18)">📊</span>
+    外資買賣超（2026/02/24 — 2026/07/04）
+    <span style="margin-left:auto;font-size:11px;color:var(--overlay1);font-weight:400">
+      <span style="color:var(--red)">■</span> 買超&nbsp;
+      <span style="color:var(--green);margin-left:6px">■</span> 賣超&nbsp;
+      <span style="color:#89b4fa;margin-left:6px">━</span> 近90日累計買賣超
+    </span>
+  </div>
+  <div class="chart-wrap"><canvas id="foreignFlowChart"></canvas></div>
+</div>
+<div class="card full">
+  <div class="card-title" style="color:var(--blue)">
+    <span class="ct-icon" style="background:rgba(137,180,250,.18)">📊</span>
+    投信買賣超（2026/02/24 — 2026/07/04）
+    <span style="margin-left:auto;font-size:11px;color:var(--overlay1);font-weight:400">
+      <span style="color:var(--red)">■</span> 買超&nbsp;
+      <span style="color:var(--green);margin-left:6px">■</span> 賣超&nbsp;
+      <span style="color:#89b4fa;margin-left:6px">━</span> 近90日累計買賣超
+    </span>
+  </div>
+  <div class="chart-wrap"><canvas id="trustFlowChart"></canvas></div>
+</div>
+<div class="card full">
+  <div class="card-title" style="color:var(--blue)">
+    <span class="ct-icon" style="background:rgba(137,180,250,.18)">📐</span>
+    技術面分析
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px">
+    <div style="background:var(--surface0);border-radius:8px;padding:14px;text-align:center"><div style="font-size:10px;color:var(--overlay1);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">MA5</div><div style="font-size:18px;font-weight:700;">4305.0</div></div><div style="background:var(--surface0);border-radius:8px;padding:14px;text-align:center"><div style="font-size:10px;color:var(--overlay1);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">MA20（月線）</div><div style="font-size:18px;font-weight:700;">4476.5</div></div><div style="background:var(--surface0);border-radius:8px;padding:14px;text-align:center"><div style="font-size:10px;color:var(--overlay1);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">MA60（季線）</div><div style="font-size:18px;font-weight:700;">3476.25</div></div><div style="background:var(--surface0);border-radius:8px;padding:14px;text-align:center"><div style="font-size:10px;color:var(--overlay1);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">乖離（vs MA20）</div><div style="font-size:18px;font-weight:700;color:var(--green);font-weight:700">-5.51%</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px">
+    <div style="background:var(--surface0);border-radius:8px;padding:14px;text-align:center"><div style="font-size:10px;color:var(--overlay1);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">RSI(14)</div><div style="font-size:18px;font-weight:700">49.6</div></div><div style="background:var(--surface0);border-radius:8px;padding:14px;text-align:center"><div style="font-size:10px;color:var(--overlay1);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">KD（K / D）</div><div style="font-size:18px;font-weight:700">6.59 / 7.57<span class="tag t-g" style="margin-left:6px;font-size:10px;vertical-align:middle">超賣</span></div></div><div style="background:var(--surface0);border-radius:8px;padding:14px;text-align:center"><div style="font-size:10px;color:var(--overlay1);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">支撐位</div><div style="font-size:18px;font-weight:700;color:var(--green);font-weight:700">2240.0</div></div><div style="background:var(--surface0);border-radius:8px;padding:14px;text-align:center"><div style="font-size:10px;color:var(--overlay1);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">壓力位</div><div style="font-size:18px;font-weight:700;color:var(--red);font-weight:700">5360.0</div></div>
+  </div>
+  <div style="margin-bottom:12px"><span style="background:rgba(243,139,168,.18);color:var(--red);padding:5px 16px;border-radius:20px;font-size:13px;font-weight:700;display:inline-block">空頭格局，均線承壓</span></div>
+  <div class="verdict vd-b"><div class="vd-label">AI 技術面分析</div><div class="vd-body">現價4230元，位居MA5(4305.0)、MA20(4476.5)之下，惟仍遠高於MA60(3476.25)，價格相對MA20乖離率為-5.51%。RSI14為49.6，處中性區間，尚無超買超賣疑慮。KD值K=6.59、D=7.57，已進入超賣區，短線不排除反彈修正。近期支撐位2240元、壓力位5360元(即波段高點)。均線呈現價格與短均線同步走弱、跌破MA20的空頭格局，惟長期均線仍大幅偏多，屬急漲後的正常拉回整理，尚未轉為趨勢反轉。</div></div>
+</div>
+<div class="card full">
+  <div class="card-title" style="color:var(--yellow)">
+    <span class="ct-icon" style="background:rgba(249,226,175,.18)">🔍</span>
+    籌碼面起漲點判斷
+  </div>
+  <div class="tl-grid">
+  <div class="tl-grid-item key">
+    <div class="tl-date">2026/06/10　⭐ 關鍵起漲點</div>
+    <div class="tl-head" style="color:var(--yellow)">量能突破起漲</div>
+    <div class="tl-body">籌碼面偵測到爆量突破，成交量顯著高於前期均量。</div>
+  </div>
+  <div class="tl-grid-item">
+    <div class="tl-date">02/26 — 04/10　整理期</div>
+    <div class="tl-head" style="color:var(--subtext0)">量縮整理，籌碼沉澱</div>
+    <div class="tl-body">量能回落，股價震盪消化浮籌，為起漲蓄積能量。</div>
+  </div>
+  <div class="tl-grid-item warn-dot">
+    <div class="tl-date">07/03　今日</div>
+    <div class="tl-head" style="color:var(--maroon)">今日量能狀況</div>
+    <div class="tl-body">收盤 <strong>$4230.0</strong>，成交量 1,344 張。</div>
+  </div>
+    <div class="verdict">
+      <div class="vd-label">超漲點結論</div>
+      <div class="vd-body">天量出現於6/10(單日5542張)，為近90日最大量；5日後累計上漲24.6%，動能延續強勁。惟自天量日至今僅上漲2.4%，介於震盪區間，顯示上漲動能已大幅收斂，波段高點5360元後拉回明顯，短線走勢偏震盪，尚無明確轉折訊號確立。</div>
+    </div>
+  </div>
+</div>
+<div class="card full">
+  <div class="card-title">
+    <span class="ct-icon" style="background:rgba(203,166,247,.18)">💰</span>
+    籌碼面分析
+  </div>
+  <div style="font-size:11px;color:var(--overlay1);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">三大法人累計淨買超（張）</div>
+  <table>
+    <thead><tr><th>法人</th><th>近5日</th><th>近10日</th><th>近20日</th><th>連續天數</th></tr></thead>
+    <tbody>
+      <tr><td>外資</td><td><span class="down">-1,615</span></td>
+          <td><span class="down">-2,054</span></td>
+          <td><span class="down">-2,020</span></td>
+          <td><span class="down">-3 日</span></td></tr>
+      <tr><td>投信</td><td><span class="down">-734</span></td>
+          <td><span class="down">-556</span></td>
+          <td><span class="dim">—</span></td>
+          <td><span class="down">-2 日</span></td></tr>
+      <tr><td>自營商</td><td><span class="dim">—</span></td><td><span class="dim">—</span></td><td><span class="dim">—</span></td>
+          <td><span class="up">+4 日</span></td></tr>
+    </tbody>
+  </table>
+  <div style="margin:10px 0"><span class="tag t-g">法人訊號：外資連賣3日</span></div>
+  <div style="font-size:11px;color:var(--overlay1);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin:14px 0 0">持股結構與大戶</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:14px 0"><div style="background:var(--surface0);border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:var(--overlay1);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">外資持股比率</div><div class="dim" style="font-size:18px;font-weight:700">N/A</div></div><div style="background:var(--surface0);border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:var(--overlay1);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">融資餘額趨勢</div><div class="" style="font-size:18px;font-weight:700">減少</div></div><div style="background:var(--surface0);border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:var(--overlay1);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">千張大戶人數</div><div class="" style="font-size:18px;font-weight:700">12</div></div><div style="background:var(--surface0);border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:var(--overlay1);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">大戶持股占集保</div><div class="" style="font-size:18px;font-weight:700">37.49%</div></div><div style="background:var(--surface0);border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:var(--overlay1);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">大戶週變化</div><div class="down" style="font-size:18px;font-weight:700">-2 人</div></div><div style="background:var(--surface0);border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:var(--overlay1);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">集保總股東</div><div class="" style="font-size:18px;font-weight:700">107,406</div></div></div>
+  <div class="verdict vd-g"><div class="vd-label">法人方向</div><div class="vd-body">外資已連續賣超3日，近5日累計-1,615張、10日-2,054張、20日-2,020張；投信同步轉弱(連賣2日，近5日-734張、10日-556張)，僅自營商連4日買超，法人多空分歧，整體偏空。融資餘額呈「減少」，顯示散戶同步去槓桿，非低檔承接訊號。千張大戶人數12人，持股占比37.49%，較前一週減少2人，籌碼集中度略見鬆動，與外資/投信賣超方向一致，短線籌碼面偏弱。</div></div><div class="verdict vd-g"><div class="vd-label">籌碼結構解析</div><div class="vd-body">外資近20日累計賣超2,020張，為三方中絕對值最大，投信同步賣超(10日-556張)方向一致，僅自營商連4日買超形成小幅抵銷。外資主導，整體偏空。</div></div><div class="verdict vd-g"><div class="vd-label">籌碼集中度結論</div><div class="vd-body">外資、投信近10日均為賣超(分別-2,054張、-556張)，千張大戶人數較前週減少2人(占比37.49%)，融資餘額同步減少，法人與大戶籌碼同步流出，判定為「籌碼鬆動」。</div></div>
+  <div style="font-size:11px;color:var(--overlay1);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-top:14px">近8日三大法人每日進出（張）</div>
+  <table style="margin-top:8px">
+    <thead><tr><th>日期</th><th>外資</th><th>投信</th><th>自營商</th></tr></thead>
+    <tbody><tr><td>07/04</td><td><span class="dim">—</span></td><td><span class="dim">—</span></td><td><span class="dim">—</span></td></tr><tr><td>07/02</td><td><span class="down">-301</span></td><td><span class="down">-122</span></td><td><span class="up">+61</span></td></tr><tr><td>07/01</td><td><span class="down">-226</span></td><td><span class="down">-193</span></td><td><span class="up">+31</span></td></tr><tr><td>06/30</td><td><span class="down">-1,102</span></td><td><span class="dim">0</span></td><td><span class="up">+77</span></td></tr><tr><td>06/29</td><td><span class="up">+188</span></td><td><span class="down">-281</span></td><td><span class="up">+9</span></td></tr><tr><td>06/26</td><td><span class="down">-174</span></td><td><span class="down">-138</span></td><td><span class="down">-36</span></td></tr><tr><td>06/25</td><td><span class="down">-693</span></td><td><span class="up">+197</span></td><td><span class="up">+68</span></td></tr><tr><td>06/24</td><td><span class="up">+129</span></td><td><span class="up">+10</span></td><td><span class="down">-36</span></td></tr></tbody>
+  </table>
+</div>
+<div class="card full"><div class="card-title" style="color:var(--blue)"><span class="ct-icon" style="background:rgba(137,180,250,.18)">🤖</span>AI 分析摘要</div><div style="background:#313244;border-radius:8px;padding:16px;border-left:3px solid #45475a;margin-bottom:12px;"><h3 style="color:#89b4fa;margin:0 0 8px;font-size:0.95rem">Stage 2｜技術 × 量能 × 籌碼</h3><p style="color:#cdd6f4;margin:0;line-height:1.7">技術面：現價4230元，位於MA5(4305)、MA20(4476.5)之下，但仍遠高於MA60(3476.25)，乖離率-5.51%。RSI14為49.6，處中性區間，未見超買超賣。KD值K=6.59、D=7.57，已進入超賣區(K<20)，短線有反彈修正機會。近期支撐位2240元、壓力位5360元(即6/22波段高點)。整體技術面呈現急漲後拉回整理格局，短均線走弱但長期均線仍大幅偏多，判定為多頭趨勢中的回檔修正，非趨勢反轉。<br>量能面：今日成交量1344張，僅為MA5(2552張)的0.53倍、遠低於MA20(2889張)與MA60(2255張)，量能明顯萎縮。60日量能趨勢呈「擴張」，且近三個月均量由821張(M3)增至2,097張(M2)、2,413張(M1)，呈連續遞增。vol_signal訊號顯示「量能萎縮」，為急漲後的正常量縮整理，非量價背離。爆量起始日6/10，當日量能達門檻(5104張)的1.09倍，確認一次有效起漲訊號，目前量能同步收斂，符合回檔階段特徵。<br>籌碼面：外資已連續賣超3日，近5日累計-1,615張、10日-2,054張、20日-2,020張；投信同步轉弱(連賣2日，近5日-734張、10日-556張)，僅自營商連4日買超，法人多空分歧，整體偏空。融資餘額呈「減少」，顯示散戶同步去槓桿，非低檔承接訊號。千張大戶人數12人，持股占比37.49%，較前一週減少2人，籌碼集中度略見鬆動，與外資/投信賣超方向一致，短線籌碼面偏弱。<br>隱性主力：近期無符合條件的爆量觸發日，或爆量後量能未能延續，判定為一次性事件。<br>型態：6/10出現單日爆量（5542張，達門檻5104的1.09倍）確認起漲點，隨後延續多頭動能急拉至6/22最高5360元（收盤峰值5195元於6/18），漲幅顯著；近兩週量能持續萎縮（今日成交1344張，僅為MA5 2552張的0.53倍，vol_signal顯示量能萎縮），價格由高點拉回逾21%至4230元，惟迄未跌破起漲爆量日（6/10）當日低點4100元，型態結構尚未破壞，判定為回測中。KD值6.59/7.57處超賣區，RSI14中性49.6，短線有反彈機會但MA5(4305)、MA20(4476.5)仍壓制現價，反彈力度需留意。積極型可於現價附近逢低承接，標的為前高5360元；穩健型宜等待價格再靠近4100元關鍵支撐確認量縮止跌後布局，標的看5100元；止損統一設於4100元下方，跌破則代表起漲結構失效，轉為觀望。</p></div><div style="background:#313244;border-radius:8px;padding:16px;border-left:3px solid #45475a;margin-bottom:12px;"><h3 style="color:#89b4fa;margin:0 0 8px;font-size:0.95rem">Stage 3｜基本面 × 情緒</h3><p style="color:#cdd6f4;margin:0;line-height:1.7">基本面：季度EPS資料未取得，改以eps_ttm=157.36元與forward_eps=188.32元比較，預估未來每股獲利仍將成長。財務體質方面，負債比僅0.08%，近乎零負債；流動比高達4.024，短期償債能力極佳。FCF相關欄位標示「資料不足」，儘管Stage1紀錄FCF擷取成功，實際數值缺漏，此面向可信度打折。ROE 11.44%、BPS 1382.84元，PBR約3倍、PER 26.88倍，估值反映其高毛利鏡頭龍頭地位。整體財務體質健全，惟EPS季度趨勢與FCF數據不足，須待下次爬蟲補齊。<br>情緒面：本次新聞情緒面資料嚴重不足，Stage1擷取15則中僅1則相關且可信，內容為法說會召開公告，屬中性行政訊息，未涉及具體利多利空。sentiment_score=0.00、sentiment_label=中性，分析師評等與評等變動皆無資料(N/A)，無法判斷是否有評等調整動向。整體新聞情緒面因資料嚴重缺漏，暫無法給出具方向性判斷，此面向可信度大幅打折，建議待下次爬蟲補齊後重新評估。</p></div><div style="background:#313244;border-radius:8px;padding:16px;border-left:3px solid #45475a;margin-bottom:12px;"><h3 style="color:#89b4fa;margin:0 0 8px;font-size:0.95rem">Stage 4｜綜合評分</h3><p style="color:#cdd6f4;margin:0;line-height:1.7">評分：6/10，建議：偏多<br>大立光(3008)現價4230元，型態「量縮回檔＋爆量起漲」處回測中，未跌破6/10關鍵支撐4100元，MA60仍大幅偏多，KD深處超賣醞釀反彈。營收面為亮點，月度YoY連續4月加速，概算YTD YoY約+15.9%，確認需求回溫的持續性成長。惟外資、投信同步賣超，籌碼轉鬆；殖利率僅1.23%且今年配息近乎腰斬。財務體質穩健(近零負債、流動比4.024)，惟FCF與新聞情緒資料不足。多頭架構未破壞但安全邊際偏緊，宜逢回測支撐分批布局並嚴設停損。<br>看多：大立光(3008)量縮回檔型態尚在回測中，未跌破6/10關鍵支撐4100元，MA60仍大幅偏多；月營收YoY連續4個月加速，概算YTD YoY約+15.9%，確認需求回溫；負債比0.08%、流動比4.024，財務體質穩健，forward_eps優於eps_ttm，獲利成長可期。<br>看空：外資已連續賣超3日，20日累計-2,020張，投信同步轉弱，法人立場分歧；現價跌破MA5、MA20，距型態失效價4100元僅約3.1%緩衝，安全邊際偏緊；現金殖利率僅1.23%，2026年配息較去年近乎腰斬，存股吸引力降低。</p></div></div>
+<div class="card full">
+  <div class="card-title" style="color:var(--peach)">
+    <span class="ct-icon" style="background:rgba(250,179,135,.18)">📊</span>
+    歷史高點形成原因 — 三波上漲催化劑解析
+    <span style="margin-left:auto;font-size:12px;color:var(--overlay1);font-weight:400">本波高點：$5195.0</span>
+  </div>
+  <div class="g3">
+    <div class="g3-card" style="border-color:var(--peach)">
+      <div class="g3-label" style="color:var(--peach)">催化劑 ①　籌碼面</div>
+      <div class="g3-head">籌碼訊號</div>
+      <div class="g3-body">外資已連續賣超3日，近5日累計-1,615張、10日-2,054張、20日-2,020張；投信同步轉弱(連賣2日，近5日-734張、10日-556張)，僅自營商連4日買超，法人多空分歧，整體偏空。融資餘額呈「減少」，顯示散戶同步去槓桿，非低檔承接訊號。千張大戶人數12人，持股占比37.49%，較前一週減少2人，籌碼集中度略見鬆動，與外資/投信賣超方向一致，短線籌碼面偏弱。</div>
+    </div>
+    <div class="g3-card" style="border-color:var(--yellow)">
+      <div class="g3-label" style="color:var(--yellow)">催化劑 ②　消息面</div>
+      <div class="g3-head">新聞/事件訊號</div>
+      <div class="g3-body">本次新聞情緒面資料嚴重不足，Stage1擷取15則中僅1則相關且可信，內容為法說會召開公告，屬中性行政訊息，未涉及具體利多利空。sentiment_score=0.00、sentiment_label=中性，分析師評等與評等變動皆無資料(N/A)，無法判斷是否有評等調整動向。整體新聞情緒面因資料嚴重缺漏，暫無法給出具方向性判斷，此面向可信度大幅打折，建議待下次爬蟲補齊後重新評估。</div>
+    </div>
+    <div class="g3-card" style="border-color:var(--blue)">
+      <div class="g3-label" style="color:var(--blue)">催化劑 ③　技術面</div>
+      <div class="g3-head">技術訊號</div>
+      <div class="g3-body">現價4230元，位於MA5(4305)、MA20(4476.5)之下，但仍遠高於MA60(3476.25)，乖離率-5.51%。RSI14為49.6，處中性區間，未見超買超賣。KD值K=6.59、D=7.57，已進入超賣區(K<20)，短線有反彈修正機會。近期支撐位2240元、壓力位5360元(即6/22波段高點)。整體技術面呈現急漲後拉回整理格局，短均線走弱但長期均線仍大幅偏多，判定為多頭趨勢中的回檔修正，非趨勢反轉。</div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px">
+    <div style="background:var(--surface0);border-radius:8px;padding:16px;min-width:0;overflow:hidden">
+      <div style="font-size:11px;color:var(--subtext0);margin-bottom:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px">走勢節奏對照</div>
+      <div class="wave-wrap">
+        <table class="wave-table">
+          <thead><tr><th>時段</th><th>起漲</th><th>高點</th><th>漲幅</th><th>成交量特徵</th></tr></thead>
+          <tbody><tr><td>全期</td><td>$2140.0（04/02）</td><td class='warn'>$5195.0（06/18）</td><td class='up'>+142.8%</td><td>341–5,542 張/日</td></tr>
+<tr><td style='color:var(--overlay1)'>回調</td><td>$5195.0（06/18）</td><td class='down'>$4230.0（07/03）</td><td class='down'>-18.6%</td><td class='dim'>回調中</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div style="background:var(--surface0);border-radius:8px;padding:16px;min-width:0">
+      <div style="font-size:11px;color:var(--subtext0);margin-bottom:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px">天量高點的籌碼邏輯</div>
+      <div style="font-size:13px;color:var(--subtext0);line-height:1.7">外資已連續賣超3日，近5日累計-1,615張、10日-2,054張、20日-2,020張；投信同步轉弱(連賣2日，近5日-734張、10日-556張)，僅自營商連4日買超，法人多空分歧，整體偏空。融資餘額呈「減少」，顯示散戶同步去槓桿，非低檔承接訊號。千張大戶人數12人，持股占比37.49%，較前一週減少2人，籌碼集中度略見鬆動，與外資/投信賣超方向一致，短線籌碼面偏弱。</div>
+    </div>
+  </div>
+</div>
+<div class="card full">
+  <div class="card-title">
+    <span class="ct-icon" style="background:rgba(203,166,247,.18)">🔬</span>
+    技術型態分析師
+    <span class="tag t-m" style="margin-left:auto;font-size:12px">量縮回檔 + 爆量起漲‧偏多</span>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px">
+    <div style="background:var(--surface0);border-radius:8px;padding:16px;border-left:3px solid #cba6f7">
+      <div class="g3-label" style="color:#cba6f7">型態判定</div>
+      <div class="g3-head">量縮回檔 + 爆量起漲</div>
+      <div class="g3-body">方向：偏多<br>階段：回測中<br>信心：中</div>
+    </div>
+    <div style="background:var(--surface0);border-radius:8px;padding:16px;border-left:3px solid #fab387">
+      <div class="g3-label" style="color:#fab387">積極型</div>
+      <div class="g3-head">進場 4150~4280</div>
+      <div class="g3-body">目標 5360 &nbsp;停損 4100<br>部位 10%</div>
+      <div style="font-size:13px;color:var(--subtext0);line-height:1.5;display:flex;justify-content:space-between"><span>預期報酬率</span><span style="color:#a6e3a1">+27.2%</span></div>
+      <div style="font-size:13px;color:var(--subtext0);line-height:1.5;display:flex;justify-content:space-between"><span>最大虧損率</span><span style="color:#f38ba8">-2.7%</span></div>
+      <div style="font-size:13px;color:var(--subtext0);line-height:1.5;display:flex;justify-content:space-between"><span>風險報酬比</span><span style="color:#a6adc8">1:10.0</span></div>
+    </div>
+    <div style="background:var(--surface0);border-radius:8px;padding:16px;border-left:3px solid #94e2d5">
+      <div class="g3-label" style="color:#94e2d5">穩健型</div>
+      <div class="g3-head">進場 4120~4200</div>
+      <div class="g3-body">目標 5100 &nbsp;停損 4000<br>部位 6%</div>
+      <div style="font-size:13px;color:var(--subtext0);line-height:1.5;display:flex;justify-content:space-between"><span>預期報酬率</span><span style="color:#a6e3a1">+22.6%</span></div>
+      <div style="font-size:13px;color:var(--subtext0);line-height:1.5;display:flex;justify-content:space-between"><span>最大虧損率</span><span style="color:#f38ba8">-3.8%</span></div>
+      <div style="font-size:13px;color:var(--subtext0);line-height:1.5;display:flex;justify-content:space-between"><span>風險報酬比</span><span style="color:#a6adc8">1:5.9</span></div>
+    </div>
+  </div>
+  <div style="display:flex;gap:32px;padding:12px 16px;background:rgba(49,50,68,.4);border-radius:8px;margin-bottom:14px">
+    <div><div class="meta-label">關鍵價位</div><div style="font-size:18px;font-weight:700;color:#89b4fa">4130</div></div>
+    <div><div class="meta-label">量測目標</div><div style="font-size:18px;font-weight:700;color:#89b4fa">5360</div></div>
+    <div><div class="meta-label">型態失效價</div><div style="font-size:18px;font-weight:700;color:#89b4fa">4100</div></div>
+  </div>
+  <div class="verdict vd-b">
+    <div class="vd-label">型態判讀（AI）</div>
+    <div class="vd-body">6/10出現單日爆量（5542張，達門檻5104的1.09倍）確認起漲點，隨後延續多頭動能急拉至6/22最高5360元（收盤峰值5195元於6/18），漲幅顯著；近兩週量能持續萎縮（今日成交1344張，僅為MA5 2552張的0.53倍，vol_signal顯示量能萎縮），價格由高點拉回逾21%至4230元，惟迄未跌破起漲爆量日（6/10）當日低點4100元，型態結構尚未破壞，判定為回測中。KD值6.59/7.57處超賣區，RSI14中性49.6，短線有反彈機會但MA5(4305)、MA20(4476.5)仍壓制現價，反彈力度需留意。積極型可於現價附近逢低承接，標的為前高5360元；穩健型宜等待價格再靠近4100元關鍵支撐確認量縮止跌後布局，標的看5100元；止損統一設於4100元下方，跌破則代表起漲結構失效，轉為觀望。</div>
+  </div>
+</div>
+<div class="card full">
+  <div class="card-title" style="color:var(--lavender)">
+    <span class="ct-icon" style="background:rgba(180,190,254,.18)">💡</span>
+    綜合籌碼分析 — 買入時機與策略建議
+  </div>
+  <div class="g3">
+    <div class="g3-card" style="border-color:var(--green)">
+      <div class="g3-label" style="color:var(--green)">✅ 支持後市多頭因素</div>
+<div class="strat-item">• 大立光(3008)量縮回檔型態尚在回測中，未跌破6/10關鍵支撐4100元，MA60仍大幅偏多</div>
+<div class="strat-item">• 月營收YoY連續4個月加速，概算YTD YoY約+15.9%，確認需求回溫</div>
+<div class="strat-item">• 負債比0.08%、流動比4.024，財務體質穩健，forward_eps優於eps_ttm，獲利成長可期</div>
+    </div>
+    <div class="g3-card" style="border-color:var(--red)">
+      <div class="g3-label" style="color:var(--red)">❌ 短期不利買入因素</div>
+<div class="strat-item">• 外資已連續賣超3日，20日累計-2,020張，投信同步轉弱，法人立場分歧</div>
+<div class="strat-item">• 現價跌破MA5、MA20，距型態失效價4100元僅約3.1%緩衝，安全邊際偏緊</div>
+<div class="strat-item">• 現金殖利率僅1.23%，2026年配息較去年近乎腰斬，存股吸引力降低</div>
+    </div>
+    <div class="g3-card" style="border-color:var(--yellow)">
+      <div class="g3-label" style="color:var(--yellow)">📌 建議進場策略</div>
+      <div class="strat-item"><strong>積極型（較高風險）</strong>型態處於「量縮回檔＋爆量起漲」回測階段，量能同步收斂，現價4230元附近若止穩，可搭配KD超賣訊號少量試單，鎖定前高5360元。</div>
+      <div class="strat-item"><strong>穩健型（風險報酬最佳）</strong>待價格回測4100-4130元起漲關鍵支撐並確認量縮止穩後分批佈局，KD已深入超賣、RSI中性49.6，反彈條件正逐步成形。</div>
+      <div class="strat-item"><strong>停損設定</strong>停損設於4100元，此為6/10起漲爆量日當日低點，跌破代表起漲結構失效，型態轉為觀望。</div>
+      <div class="strat-item"><strong>觀察催化劑</strong>無資料</div>
+    </div>
+  </div>
+  <div class="g3" style="grid-template-columns:1fr 1fr;margin-top:0">
+    <div class="g3-card" style="border-color:#f9e2af">
+      <div class="g3-label" style="color:#f9e2af">🔴 空方挑戰視角（獨立評估）<span style="margin-left:8px;font-size:10px;padding:1px 7px;border-radius:4px;background:#f9e2af22;color:#f9e2af;font-weight:700">輕微</span></div>
+<div class="strat-item">• 外資已連續賣超3日，近20日累計-2,020張，投信同步轉弱(10日-556張)，法人立場分歧，籌碼流向雖未達單一法人大幅出逃規模，方向仍值得留意</div>
+<div class="strat-item">• 現價4230元已跌破MA5(4305)、MA20(4476.5)，短均線走弱</div>
+<div class="strat-item">• 現價距型態失效關鍵價4100元僅約3.1%緩衝，安全邊際偏緊，若外資賣壓擴大恐加速測試甚至跌破支撐</div>
+    </div>
+    <div class="g3-card" style="border-color:#fab387">
+      <div class="g3-label" style="color:#fab387">⚡ 訊號衝突偵測<span style="margin-left:8px;font-size:10px;padding:1px 7px;border-radius:4px;background:#fab38722;color:#fab387;font-weight:700">中衝突</span></div>
+<div class="strat-item">• 技術面與型態學方向皆判定偏多(回測未破位、長期均線仍強)，惟籌碼面外資、投信同步賣超顯示法人轉趨保守，兩大關鍵面向出現分歧，屬中衝突</div>
+<div class="strat-item">• 依可信度排序，籌碼面反映資金即時動向理應優先參考，惟賣超規模(20日-2,020張)尚未達恐慌性出逃程度，技術與型態結構未被破壞，故仍以偏多結論為主，惟需留意籌碼流向是否持續擴大</div>
+    </div>
+  </div>
+  <div class="alert ar">
+    <div class="alert-t">⚠ 當前時機評估</div>
+    <div class="alert-b">大立光(3008)現價4230元，型態「量縮回檔＋爆量起漲」處回測中，未跌破6/10關鍵支撐4100元，MA60仍大幅偏多，KD深處超賣醞釀反彈。營收面為亮點，月度YoY連續4月加速，概算YTD YoY約+15.9%，確認需求回溫的持續性成長。惟外資、投信同步賣超，籌碼轉鬆；殖利率僅1.23%且今年配息近乎腰斬。財務體質穩健(近零負債、流動比4.024)，惟FCF與新聞情緒資料不足。多頭架構未破壞但安全邊際偏緊，宜逢回測支撐分批布局並嚴設停損。</div>
+  </div>
+</div>
+</div>
+<footer>
+  大立光 (3008) 籌碼面深度分析報告 &nbsp;|&nbsp; 生成日期：2026/07/04 &nbsp;|&nbsp;
+  資料來源：Yahoo 股市、TWSE、TPEX（公開免費平台）&nbsp;|&nbsp;
+  本報告僅供研究參考，不構成任何投資建議，投資人需自行承擔投資風險
+</footer>
+<script>
+const raw=[["02/23", 2370.0, 1170], ["02/24", 2430.0, 918], ["02/25", 2415.0, 1380], ["02/26", 2520.0, 1507], ["03/02", 2455.0, 892], ["03/03", 2450.0, 886], ["03/04", 2305.0, 1414], ["03/05", 2360.0, 817], ["03/06", 2380.0, 578], ["03/09", 2285.0, 1222], ["03/10", 2300.0, 872], ["03/11", 2390.0, 885], ["03/12", 2355.0, 924], ["03/13", 2345.0, 761], ["03/16", 2305.0, 414], ["03/17", 2400.0, 747], ["03/18", 2440.0, 997], ["03/19", 2320.0, 816], ["03/20", 2355.0, 800], ["03/23", 2235.0, 1139], ["03/24", 2240.0, 488], ["03/25", 2220.0, 694], ["03/26", 2210.0, 424], ["03/27", 2220.0, 515], ["03/30", 2180.0, 470], ["03/31", 2155.0, 767], ["04/01", 2190.0, 357], ["04/02", 2140.0, 414], ["04/07", 2170.0, 491], ["04/08", 2280.0, 877], ["04/09", 2280.0, 686], ["04/10", 2310.0, 341], ["04/13", 2430.0, 1221], ["04/14", 2670.0, 3258], ["04/15", 2820.0, 3967], ["04/16", 2820.0, 2710], ["04/17", 2605.0, 3979], ["04/20", 2710.0, 2462], ["04/21", 2645.0, 1546], ["04/22", 2585.0, 1516], ["04/23", 2485.0, 1983], ["04/24", 2520.0, 1442], ["04/27", 2615.0, 2368], ["04/28", 2580.0, 1268], ["04/29", 2595.0, 1444], ["04/30", 2515.0, 953], ["05/04", 2575.0, 1218], ["05/05", 2545.0, 648], ["05/06", 2520.0, 1216], ["05/07", 2575.0, 1083], ["05/08", 2570.0, 1269], ["05/11", 2545.0, 764], ["05/12", 2795.0, 2803], ["05/13", 2850.0, 4030], ["05/14", 3135.0, 3787], ["05/15", 3445.0, 2780], ["05/18", 3290.0, 4078], ["05/19", 3365.0, 5525], ["05/20", 3200.0, 1014], ["05/21", 3460.0, 1563], ["05/22", 3540.0, 1137], ["05/25", 3845.0, 1271], ["05/26", 3665.0, 922], ["05/27", 3505.0, 1111], ["05/28", 3425.0, 1163], ["05/29", 3515.0, 1357], ["06/01", 3835.0, 1138], ["06/02", 3850.0, 788], ["06/03", 3985.0, 3387], ["06/04", 3825.0, 2348], ["06/05", 3680.0, 1997], ["06/08", 3535.0, 2484], ["06/09", 3885.0, 2084], ["06/10", 4130.0, 5542], ["06/11", 4165.0, 3951], ["06/12", 4020.0, 3219], ["06/15", 4420.0, 3302], ["06/16", 4860.0, 3037], ["06/17", 5145.0, 5202], ["06/18", 5195.0, 2793], ["06/22", 5185.0, 1701], ["06/23", 5000.0, 1699], ["06/24", 4900.0, 1836], ["06/25", 5165.0, 3162], ["06/26", 4720.0, 3025], ["06/29", 4380.0, 3417], ["06/30", 4290.0, 3823], ["07/01", 4330.0, 2599], ["07/02", 4295.0, 1577], ["07/03", 4230.0, 1344]];
+const labels=raw.map(d=>d[0]);
+const prices=raw.map(d=>d[1]);
+const vols=raw.map(d=>d[2]);
+const volColors=["rgba(249,226,175,0.75)", "rgba(137,180,250,0.45)", "rgba(249,226,175,0.75)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(249,226,175,0.75)", "rgba(249,226,175,0.75)", "rgba(249,226,175,0.75)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(249,226,175,0.75)", "rgba(249,226,175,0.75)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(249,226,175,0.75)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(249,226,175,0.75)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)", "rgba(137,180,250,0.45)"];
+/* 法人籌碼資料（與 raw[] 按日期對齊，用於 tooltip） */
+const cfData=[{"fb": 815, "fs": 723, "f": 92, "tb": 15, "ts": 17, "t": -2, "d": 86, "i": 176}, {"fb": 596, "fs": 422, "f": 174, "tb": 10, "ts": 9, "t": 1, "d": 36, "i": 211}, {"fb": 761, "fs": 356, "f": 405, "tb": 20, "ts": 6, "t": 14, "d": 14, "i": 433}, {"fb": 1112, "fs": 607, "f": 505, "tb": 11, "ts": 2, "t": 9, "d": 65, "i": 579}, {"fb": 284, "fs": 589, "f": -305, "tb": 16, "ts": 2, "t": 14, "d": -78, "i": -369}, {"fb": 301, "fs": 483, "f": -182, "tb": 9, "ts": 0, "t": 9, "d": -5, "i": -178}, {"fb": 442, "fs": 793, "f": -351, "tb": 11, "ts": 10, "t": 1, "d": -51, "i": -401}, {"fb": 344, "fs": 217, "f": 127, "tb": 8, "ts": 3, "t": 5, "d": -1, "i": 131}, {"fb": 226, "fs": 199, "f": 27, "tb": 5, "ts": 3, "t": 2, "d": 5, "i": 34}, {"fb": 646, "fs": 987, "f": -341, "tb": 11, "ts": 0, "t": 11, "d": -58, "i": -388}, {"fb": 440, "fs": 422, "f": 18, "tb": 3, "ts": 1, "t": 2, "d": -1, "i": 19}, {"fb": 727, "fs": 153, "f": 574, "tb": 0, "ts": 2, "t": -2, "d": 52, "i": 624}, {"fb": 574, "fs": 420, "f": 154, "tb": 4, "ts": 186, "t": -182, "d": -9, "i": -37}, {"fb": 271, "fs": 411, "f": -140, "tb": 0, "ts": 3, "t": -3, "d": -3, "i": -146}, {"fb": 120, "fs": 206, "f": -86, "tb": 4, "ts": 17, "t": -13, "d": -20, "i": -119}, {"fb": 189, "fs": 241, "f": -52, "tb": 247, "ts": 8, "t": 239, "d": 30, "i": 217}, {"fb": 211, "fs": 370, "f": -159, "tb": 227, "ts": 5, "t": 222, "d": 52, "i": 115}, {"fb": 279, "fs": 383, "f": -104, "tb": 0, "ts": 107, "t": -107, "d": -32, "i": -243}, {"fb": 459, "fs": 348, "f": 111, "tb": 25, "ts": 14, "t": 11, "d": -2, "i": 120}, {"fb": 448, "fs": 667, "f": -219, "tb": 6, "ts": 62, "t": -56, "d": -41, "i": -316}, {"fb": 327, "fs": 185, "f": 142, "tb": 2, "ts": 132, "t": -130, "d": -1, "i": 11}, {"fb": 231, "fs": 236, "f": -5, "tb": 0, "ts": 203, "t": -203, "d": 1, "i": -207}, {"fb": 292, "fs": 191, "f": 101, "tb": 0, "ts": 48, "t": -48, "d": 2, "i": 55}, {"fb": 295, "fs": 241, "f": 54, "tb": 1, "ts": 141, "t": -140, "d": -16, "i": -102}, {"fb": 243, "fs": 256, "f": -13, "tb": 1, "ts": 61, "t": -60, "d": -2, "i": -75}, {"fb": 484, "fs": 502, "f": -18, "tb": 5, "ts": 0, "t": 5, "d": 6, "i": -7}, {"fb": 242, "fs": 193, "f": 49, "tb": 1, "ts": 0, "t": 1, "d": 10, "i": 60}, {"fb": 142, "fs": 268, "f": -126, "tb": 1, "ts": 0, "t": 1, "d": -4, "i": -129}, {"fb": 334, "fs": 224, "f": 110, "tb": 5, "ts": 2, "t": 3, "d": 20, "i": 133}, {"fb": 723, "fs": 194, "f": 529, "tb": 0, "ts": 4, "t": -4, "d": 55, "i": 580}, {"fb": 518, "fs": 157, "f": 361, "tb": 0, "ts": 6, "t": -6, "d": 5, "i": 360}, {"fb": 228, "fs": 86, "f": 142, "tb": 0, "ts": 3, "t": -3, "d": 10, "i": 149}, {"fb": 729, "fs": 309, "f": 420, "tb": 1, "ts": 22, "t": -21, "d": 110, "i": 509}, {"fb": 1074, "fs": 336, "f": 738, "tb": 118, "ts": 272, "t": -154, "d": 227, "i": 811}, {"fb": 1530, "fs": 1722, "f": -192, "tb": 12, "ts": 122, "t": -110, "d": 0, "i": -302}, {"fb": 1231, "fs": 751, "f": 480, "tb": 2, "ts": 74, "t": -72, "d": 66, "i": 474}, {"fb": 1475, "fs": 1289, "f": 186, "tb": 1, "ts": 157, "t": -156, "d": -49, "i": -19}, {"fb": 1453, "fs": 609, "f": 844, "tb": 35, "ts": 151, "t": -116, "d": 95, "i": 823}, {"fb": 537, "fs": 496, "f": 41, "tb": 67, "ts": 116, "t": -49, "d": -49, "i": -57}, {"fb": 675, "fs": 519, "f": 156, "tb": 42, "ts": 120, "t": -78, "d": -24, "i": 54}, {"fb": 766, "fs": 888, "f": -122, "tb": 0, "ts": 131, "t": -131, "d": -31, "i": -284}, {"fb": 558, "fs": 398, "f": 160, "tb": 1, "ts": 115, "t": -114, "d": 12, "i": 58}, {"fb": 954, "fs": 762, "f": 192, "tb": 3, "ts": 3, "t": 0, "d": 64, "i": 256}, {"fb": 382, "fs": 592, "f": -210, "tb": 0, "ts": 61, "t": -61, "d": -32, "i": -303}, {"fb": 840, "fs": 615, "f": 225, "tb": 1, "ts": 0, "t": 1, "d": -44, "i": 182}, {"fb": 215, "fs": 545, "f": -330, "tb": 0, "ts": 0, "t": 0, "d": -25, "i": -355}, {"fb": 747, "fs": 339, "f": 408, "tb": 0, "ts": 28, "t": -28, "d": 55, "i": 435}, {"fb": 176, "fs": 232, "f": -56, "tb": 1, "ts": 37, "t": -36, "d": -21, "i": -113}, {"fb": 434, "fs": 426, "f": 8, "tb": 6, "ts": 1, "t": 5, "d": -13, "i": 0}, {"fb": 602, "fs": 372, "f": 230, "tb": 1, "ts": 13, "t": -12, "d": 30, "i": 248}, {"fb": 564, "fs": 622, "f": -58, "tb": 0, "ts": 0, "t": 0, "d": -30, "i": -88}, {"fb": 360, "fs": 359, "f": 1, "tb": 1, "ts": 18, "t": -17, "d": -37, "i": -53}, {"fb": 980, "fs": 752, "f": 228, "tb": 159, "ts": 5, "t": 154, "d": 203, "i": 585}, {"fb": 1726, "fs": 1527, "f": 199, "tb": 16, "ts": 0, "t": 16, "d": -128, "i": 87}, {"fb": 1271, "fs": 639, "f": 632, "tb": 343, "ts": 23, "t": 320, "d": 154, "i": 1106}, {"fb": 1121, "fs": 502, "f": 619, "tb": 0, "ts": 3, "t": -3, "d": 136, "i": 752}, {"fb": 2139, "fs": 1277, "f": 862, "tb": 0, "ts": 0, "t": 0, "d": -183, "i": 679}, {"fb": 1866, "fs": 1540, "f": 326, "tb": 253, "ts": 3, "t": 250, "d": 43, "i": 619}, {"fb": 143, "fs": 396, "f": -253, "tb": 125, "ts": 4, "t": 121, "d": -111, "i": -243}, {"fb": 284, "fs": 141, "f": 143, "tb": 24, "ts": 0, "t": 24, "d": 147, "i": 314}, {"fb": 379, "fs": 380, "f": -1, "tb": 5, "ts": 2, "t": 3, "d": 15, "i": 17}, {"fb": 261, "fs": 319, "f": -58, "tb": 9, "ts": 0, "t": 9, "d": 78, "i": 29}, {"fb": 110, "fs": 412, "f": -302, "tb": 4, "ts": 16, "t": -12, "d": -93, "i": -407}, {"fb": 261, "fs": 380, "f": -119, "tb": 1, "ts": 1, "t": 0, "d": -8, "i": -127}, {"fb": 497, "fs": 445, "f": 52, "tb": 1, "ts": 10, "t": -9, "d": -45, "i": -2}, {"fb": 753, "fs": 979, "f": -226, "tb": 0, "ts": 7, "t": -7, "d": 61, "i": -172}, {"fb": 445, "fs": 340, "f": 105, "tb": 2, "ts": 0, "t": 2, "d": 39, "i": 146}, {"fb": 613, "fs": 753, "f": -140, "tb": 0, "ts": 3, "t": -3, "d": 1, "i": -142}, {"fb": 771, "fs": 1134, "f": -363, "tb": 204, "ts": 0, "t": 204, "d": -11, "i": -170}, {"fb": 937, "fs": 950, "f": -13, "tb": 192, "ts": 168, "t": 24, "d": -23, "i": -12}, {"fb": 855, "fs": 826, "f": 29, "tb": 13, "ts": 160, "t": -147, "d": -62, "i": -180}, {"fb": 1564, "fs": 1078, "f": 486, "tb": 6, "ts": 32, "t": -26, "d": -135, "i": 325}, {"fb": 538, "fs": 897, "f": -359, "tb": 108, "ts": 0, "t": 108, "d": 95, "i": -156}, {"fb": 2117, "fs": 1194, "f": 923, "tb": 153, "ts": 0, "t": 153, "d": -129, "i": 947}, {"fb": 1383, "fs": 2066, "f": -683, "tb": 97, "ts": 2, "t": 95, "d": 4, "i": -584}, {"fb": 882, "fs": 1560, "f": -678, "tb": 221, "ts": 1, "t": 220, "d": 87, "i": -371}, {"fb": 1281, "fs": 873, "f": 408, "tb": 147, "ts": 1, "t": 146, "d": 64, "i": 618}, {"fb": 782, "fs": 997, "f": -215, "tb": 137, "ts": 0, "t": 137, "d": 83, "i": 5}, {"fb": 2166, "fs": 1854, "f": 312, "tb": 483, "ts": 12, "t": 471, "d": -11, "i": 772}, {"fb": 1271, "fs": 1460, "f": -189, "tb": 282, "ts": 97, "t": 185, "d": 50, "i": 46}, {"fb": 744, "fs": 735, "f": 9, "tb": 0, "ts": 1, "t": -1, "d": 21, "i": 29}, {"fb": 785, "fs": 856, "f": -71, "tb": 10, "ts": 7, "t": 3, "d": -23, "i": -91}, {"fb": 1123, "fs": 994, "f": 129, "tb": 20, "ts": 10, "t": 10, "d": -36, "i": 103}, {"fb": 1078, "fs": 1771, "f": -693, "tb": 198, "ts": 1, "t": 197, "d": 68, "i": -428}, {"fb": 1079, "fs": 1253, "f": -174, "tb": 14, "ts": 152, "t": -138, "d": -36, "i": -348}, {"fb": 1637, "fs": 1449, "f": 188, "tb": 1, "ts": 282, "t": -281, "d": 9, "i": -84}, {"fb": 986, "fs": 2088, "f": -1102, "tb": 171, "ts": 171, "t": 0, "d": 77, "i": -1025}, {"fb": 835, "fs": 1061, "f": -226, "tb": 34, "ts": 227, "t": -193, "d": 31, "i": -388}, {"fb": 455, "fs": 756, "f": -301, "tb": 34, "ts": 156, "t": -122, "d": 61, "i": -362}, null];
+/* 處置期間標籤陣列 [{s:"03/01",e:"03/15"},...] */
+const dispositionRanges=[];
+/* 處置期背景遮罩 + 頂部文字標籤 plugin（beforeDraw） */
+const dispositionPlugin={
+  id:'dispositionBg',
+  beforeDraw(chart){
+    if(!dispositionRanges||!dispositionRanges.length)return;
+    const {ctx,scales:{x}}=chart;
+    const {top,bottom}=chart.chartArea;
+    ctx.save();
+    dispositionRanges.forEach(function(r){
+      const si=labels.indexOf(r.s);
+      const ei=labels.indexOf(r.e);
+      if(si<0&&ei<0)return;
+      const stepW=x.getPixelForValue(1)-x.getPixelForValue(0);
+      const sIdx=si>=0?si:(ei>=0?ei:0);
+      const eIdx=ei>=0?ei:si;
+      const startI=Math.min(sIdx,eIdx),endI=Math.max(sIdx,eIdx);
+      const px0=x.getPixelForValue(startI)-stepW*0.5;
+      const px1=x.getPixelForValue(endI)+stepW*0.5;
+      const pxS=x.getPixelForValue(startI);
+      /* 背景遮罩 */
+      ctx.fillStyle='rgba(243,139,168,0.10)';
+      ctx.fillRect(px0,top,px1-px0,bottom-top);
+      /* 起始日垂直虛線 */
+      ctx.strokeStyle='rgba(251,146,60,0.55)';
+      ctx.lineWidth=1;
+      ctx.setLineDash([4,3]);
+      ctx.beginPath();
+      ctx.moveTo(pxS,top+18);
+      ctx.lineTo(pxS,bottom);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      /* 頂部文字標籤「⚠ 處置 MM/DD」 */
+      const lblDate=si>=0?r.s:r.e;
+      const lblText='⚠ 處置 '+lblDate;
+      ctx.font='bold 10px sans-serif';
+      const tw=ctx.measureText(lblText).width;
+      const tx=Math.max(px0,Math.min(pxS-tw/2,x.right-tw-4));
+      ctx.fillStyle='rgba(30,30,46,0.75)';
+      ctx.fillRect(tx-1,top+2,tw+4,14);
+      ctx.fillStyle='rgba(251,146,60,0.95)';
+      ctx.fillText(lblText,tx+1,top+13);
+    });
+    ctx.restore();
+  }
+};
+new Chart(document.getElementById('priceChart'),{
+  plugins:[dispositionPlugin],
+  data:{labels,datasets:[
+    {type:'bar',label:'成交量（張）',data:vols,backgroundColor:volColors,
+     borderWidth:0,yAxisID:'yV',order:2},
+    {type:'line',label:'收盤價（元）',data:prices,borderColor:'#89b4fa',
+     borderWidth:2.5,pointRadius:0,pointHoverRadius:5,
+     pointHoverBackgroundColor:'#89b4fa',fill:false,tension:0.25,
+     yAxisID:'yP',order:1}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    interaction:{mode:'index',intersect:false},
+    plugins:{
+      legend:{labels:{color:'#a6adc8',font:{size:12},boxWidth:12,padding:16}},
+      tooltip:{backgroundColor:'#313244',borderColor:'#45475a',borderWidth:1,
+        titleColor:'#cdd6f4',bodyColor:'#a6adc8',padding:10,
+        callbacks:{label(ctx){
+          const i=ctx.dataIndex,v=vols[i];
+          const c=cfData[i];
+          if(ctx.dataset.label.includes('收盤')) return null;
+          const sep='────────────────';
+          if(!c){
+            return [
+              ' 收盤: $'+prices[i]+'　成交量: '+v.toLocaleString()+' 張',
+              sep,
+              '外資淨: —（無資料）',
+              '投信淨: —（無資料）',
+              '自營淨: —（無資料）',
+              sep,
+              '法人合計: — 　散戶估算: —（法人資料缺失）'
+            ];
+          }
+          const fSign=c.f>=0?'+':'',dSign=c.d>=0?'+':'',iSign=c.i>=0?'+':'';
+          const tStr=(c.t===0&&c.tb===0&&c.ts===0)
+            ?'投信淨:  +0 張（全程觀望）'
+            :'投信淨: '+(c.t>=0?'+':'')+c.t+' 張（買 '+c.tb+' / 賣 '+c.ts+'）';
+          const instVol=c.fb+c.fs+c.tb+c.ts;
+          const retailVol=Math.max(0,v-instVol);
+          const instPct=v>0?Math.round(instVol/v*100):0;
+          const retailPct=v>0?Math.round(retailVol/v*100):0;
+          return [
+            ' 收盤: $'+prices[i]+'　成交量: '+v.toLocaleString()+' 張',
+            sep,
+            '外資淨: '+fSign+c.f+' 張（買 '+c.fb+' / 賣 '+c.fs+'）',
+            tStr,
+            '自營淨: '+dSign+c.d+' 張（*僅淨值）',
+            sep,
+            '法人合計淨: '+iSign+c.i+' 張',
+            sep,
+            '法人可計算成交: '+instVol.toLocaleString()+' 張（'+instPct+'%）',
+            '散戶估算（含自營）: ≈ '+retailVol.toLocaleString()+' 張（≈'+retailPct+'%）'
+          ];
+        }}
+      }
+    },
+    scales:{
+      x:{grid:{color:'rgba(49,50,68,0.8)'},
+         ticks:{color:'#6c7086',maxTicksLimit:14,font:{size:11}}},
+      yP:{position:'right',min:1819,max:5974,
+          grid:{color:'rgba(49,50,68,0.6)'},
+          ticks:{color:'#89b4fa',callback:v=>'$'+v,font:{size:11}}},
+      yV:{position:'left',max:19397,grid:{display:false},
+          ticks:{color:'#6c7086',
+            callback:v=>v>=1000?(v/1000).toFixed(0)+'k':v,font:{size:11}}}
+    }
+  }
+});
+</script>
+<script>
+(function(){
+  var labels=["02/24", "02/25", "02/26", "03/02", "03/03", "03/04", "03/05", "03/06", "03/09", "03/10", "03/11", "03/12", "03/13", "03/16", "03/17", "03/18", "03/19", "03/20", "03/23", "03/24", "03/25", "03/26", "03/27", "03/30", "03/31", "04/01", "04/02", "04/07", "04/08", "04/09", "04/10", "04/13", "04/14", "04/15", "04/16", "04/17", "04/20", "04/21", "04/22", "04/23", "04/24", "04/27", "04/28", "04/29", "04/30", "05/04", "05/05", "05/06", "05/07", "05/08", "05/11", "05/12", "05/13", "05/14", "05/15", "05/18", "05/19", "05/20", "05/21", "05/22", "05/25", "05/26", "05/27", "05/28", "05/29", "06/01", "06/02", "06/03", "06/04", "06/05", "06/08", "06/09", "06/10", "06/11", "06/12", "06/15", "06/16", "06/17", "06/18", "06/19", "06/22", "06/23", "06/24", "06/25", "06/26", "06/29", "06/30", "07/01", "07/02", "07/04"];
+  var netVals=[174, 405, 505, -305, -182, -351, 127, 27, -341, 18, 574, 154, -140, -86, -52, -159, -104, 111, -219, 142, -5, 101, 54, -13, -18, 49, -126, 110, 529, 361, 142, 420, 738, -192, 480, 186, 844, 41, 156, -122, 160, 192, -210, 225, -330, 408, -56, 8, 230, -58, 1, 228, 199, 632, 619, 862, 326, -253, 143, -1, -58, -302, -119, 52, -226, 105, -140, -363, -13, 29, 486, -359, 923, -683, -678, 408, -215, 312, -189, 187, 9, -71, 129, -693, -174, 188, -1102, -226, -301, 0];
+  var buyVals=[596, 761, 1112, 284, 301, 442, 344, 226, 646, 440, 727, 574, 271, 120, 189, 211, 279, 459, 448, 327, 231, 292, 295, 243, 484, 242, 142, 334, 723, 518, 228, 729, 1074, 1530, 1231, 1475, 1453, 537, 675, 766, 558, 954, 382, 840, 215, 747, 176, 434, 602, 564, 360, 980, 1726, 1271, 1121, 2139, 1866, 143, 284, 379, 261, 110, 261, 497, 753, 445, 613, 771, 937, 855, 1564, 538, 2117, 1383, 882, 1281, 782, 2166, 1271, 553, 744, 785, 1123, 1078, 1079, 1637, 986, 835, 455, 0];
+  var sellVals=[422, 356, 607, 589, 483, 793, 217, 199, 987, 422, 153, 420, 411, 206, 241, 370, 383, 348, 667, 185, 236, 191, 241, 256, 502, 193, 268, 224, 194, 157, 86, 309, 336, 1722, 751, 1289, 609, 496, 519, 888, 398, 762, 592, 615, 545, 339, 232, 426, 372, 622, 359, 752, 1527, 639, 502, 1277, 1540, 396, 141, 380, 319, 412, 380, 445, 979, 340, 753, 1134, 950, 826, 1078, 897, 1194, 2066, 1560, 873, 997, 1854, 1460, 366, 735, 856, 994, 1771, 1253, 1449, 2088, 1061, 756, 0];
+  var cumVals=[174, 579, 1084, 779, 597, 246, 373, 400, 59, 77, 651, 805, 665, 579, 527, 368, 264, 375, 156, 298, 293, 394, 448, 435, 417, 466, 340, 450, 979, 1340, 1482, 1902, 2640, 2448, 2928, 3114, 3958, 3999, 4155, 4033, 4193, 4385, 4175, 4400, 4070, 4478, 4422, 4430, 4660, 4602, 4603, 4831, 5030, 5662, 6281, 7143, 7469, 7216, 7359, 7358, 7300, 6998, 6879, 6931, 6705, 6810, 6670, 6307, 6294, 6323, 6809, 6450, 7373, 6690, 6012, 6420, 6205, 6517, 6328, 6515, 6524, 6453, 6582, 5889, 5715, 5903, 4801, 4575, 4274, 4274];
+  function barColor(v){ return v>=0?'rgba(243,139,168,0.75)':'rgba(166,227,161,0.75)'; }
+  new Chart(document.getElementById('foreignFlowChart'),{
+    data:{
+      labels:labels,
+      datasets:[
+        {type:'bar',label:'淨買賣超（張）',data:netVals,
+          backgroundColor:netVals.map(function(v){return barColor(v)}),
+          borderWidth:0,yAxisID:'yNet',order:2},
+        {type:'line',label:'近90日累計（張）',data:cumVals,
+          borderColor:'#89b4fa',borderWidth:2,pointRadius:0,pointHoverRadius:4,
+          pointHoverBackgroundColor:'#89b4fa',fill:false,tension:0.25,
+          yAxisID:'yCum',order:1}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      interaction:{mode:'index',intersect:false},
+      plugins:{
+        legend:{labels:{color:'#a6adc8',font:{size:12},boxWidth:12,padding:16}},
+        tooltip:{
+          backgroundColor:'#313244',titleColor:'#cdd6f4',bodyColor:'#a6adc8',
+          borderColor:'#45475a',borderWidth:1,
+          callbacks:{
+            label:function(ctx){
+              var i=ctx.dataIndex;
+              if(ctx.dataset.label.indexOf('淨買賣超')===0){
+                var net=netVals[i],buy=buyVals[i],sell=sellVals[i];
+                var sign=net>=0?'+':'';
+                var verdict=net>=0?'買超':'賣超';
+                return ' '+verdict+' '+sign+net+' 張（買 '+buy+' ／ 賣 '+sell+'）';
+              }
+              var cum=cumVals[i],cs=cum>=0?'+':'';
+              return ' 近90日累計: '+cs+cum+' 張';
+            }
+          }
+        }
+      },
+      scales:{
+        x:{grid:{color:'rgba(49,50,68,0.8)'},
+           ticks:{color:'#6c7086',maxTicksLimit:16,font:{size:11}}},
+        yNet:{position:'left',grid:{color:'rgba(49,50,68,0.6)'},
+           ticks:{color:'#a6adc8',font:{size:11},
+             callback:function(v){return v>=0?'+'+v.toLocaleString():v.toLocaleString()}
+           }},
+        yCum:{position:'right',grid:{display:false},
+           ticks:{color:'#89b4fa',font:{size:11},
+             callback:function(v){return v>=0?'+'+v.toLocaleString():v.toLocaleString()}
+           }}
+      }
+    }
+  });
+})();
+</script>
+<script>
+(function(){
+  var labels=["02/24", "02/25", "02/26", "03/02", "03/03", "03/04", "03/05", "03/06", "03/09", "03/10", "03/11", "03/12", "03/13", "03/16", "03/17", "03/18", "03/19", "03/20", "03/23", "03/24", "03/25", "03/26", "03/27", "03/30", "03/31", "04/01", "04/02", "04/07", "04/08", "04/09", "04/10", "04/13", "04/14", "04/15", "04/16", "04/17", "04/20", "04/21", "04/22", "04/23", "04/24", "04/27", "04/28", "04/29", "04/30", "05/04", "05/05", "05/06", "05/07", "05/08", "05/11", "05/12", "05/13", "05/14", "05/15", "05/18", "05/19", "05/20", "05/21", "05/22", "05/25", "05/26", "05/27", "05/28", "05/29", "06/01", "06/02", "06/03", "06/04", "06/05", "06/08", "06/09", "06/10", "06/11", "06/12", "06/15", "06/16", "06/17", "06/18", "06/19", "06/22", "06/23", "06/24", "06/25", "06/26", "06/29", "06/30", "07/01", "07/02", "07/04"];
+  var netVals=[1, 14, 9, 14, 9, 1, 5, 2, 11, 2, -2, -182, -3, -13, 239, 222, -107, 11, -56, -130, -203, -48, -140, -60, 5, 1, 1, 3, -4, -6, -3, -21, -154, -110, -72, -156, -116, -49, -78, -131, -114, 0, -61, 1, 0, -28, -36, 5, -12, 0, -17, 154, 16, 320, -3, 0, 250, 121, 24, 3, 9, -12, 0, -9, -7, 2, -3, 204, 24, -147, -26, 108, 153, 95, 220, 146, 137, 471, 185, -31, -1, 3, 10, 197, -138, -281, 0, -193, -122, 0];
+  var buyVals=[10, 20, 11, 16, 9, 11, 8, 5, 11, 3, 0, 4, 0, 4, 247, 227, 0, 25, 6, 2, 0, 0, 1, 1, 5, 1, 1, 5, 0, 0, 0, 1, 118, 12, 2, 1, 35, 67, 42, 0, 1, 3, 0, 1, 0, 0, 1, 6, 1, 0, 1, 159, 16, 343, 0, 0, 253, 125, 24, 5, 9, 4, 1, 1, 0, 2, 0, 204, 192, 13, 6, 108, 153, 97, 221, 147, 137, 483, 282, 3, 0, 10, 20, 198, 14, 1, 171, 34, 34, 0];
+  var sellVals=[9, 6, 2, 2, 0, 10, 3, 3, 0, 1, 2, 186, 3, 17, 8, 5, 107, 14, 62, 132, 203, 48, 141, 61, 0, 0, 0, 2, 4, 6, 3, 22, 272, 122, 74, 157, 151, 116, 120, 131, 115, 3, 61, 0, 0, 28, 37, 1, 13, 0, 18, 5, 0, 23, 3, 0, 3, 4, 0, 2, 0, 16, 1, 10, 7, 0, 3, 0, 168, 160, 32, 0, 0, 2, 1, 1, 0, 12, 97, 34, 1, 7, 10, 1, 152, 282, 171, 227, 156, 0];
+  var cumVals=[1, 15, 24, 38, 47, 48, 53, 55, 66, 68, 66, -116, -119, -132, 107, 329, 222, 233, 177, 47, -156, -204, -344, -404, -399, -398, -397, -394, -398, -404, -407, -428, -582, -692, -764, -920, -1036, -1085, -1163, -1294, -1408, -1408, -1469, -1468, -1468, -1496, -1532, -1527, -1539, -1539, -1556, -1402, -1386, -1066, -1069, -1069, -819, -698, -674, -671, -662, -674, -674, -683, -690, -688, -691, -487, -463, -610, -636, -528, -375, -280, -60, 86, 223, 694, 879, 848, 847, 850, 860, 1057, 919, 638, 638, 445, 323, 323];
+  function barColor(v){ return v>=0?'rgba(243,139,168,0.75)':'rgba(166,227,161,0.75)'; }
+  new Chart(document.getElementById('trustFlowChart'),{
+    data:{
+      labels:labels,
+      datasets:[
+        {type:'bar',label:'淨買賣超（張）',data:netVals,
+          backgroundColor:netVals.map(function(v){return barColor(v)}),
+          borderWidth:0,yAxisID:'yNet',order:2},
+        {type:'line',label:'近90日累計（張）',data:cumVals,
+          borderColor:'#89b4fa',borderWidth:2,pointRadius:0,pointHoverRadius:4,
+          pointHoverBackgroundColor:'#89b4fa',fill:false,tension:0.25,
+          yAxisID:'yCum',order:1}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      interaction:{mode:'index',intersect:false},
+      plugins:{
+        legend:{labels:{color:'#a6adc8',font:{size:12},boxWidth:12,padding:16}},
+        tooltip:{
+          backgroundColor:'#313244',titleColor:'#cdd6f4',bodyColor:'#a6adc8',
+          borderColor:'#45475a',borderWidth:1,
+          callbacks:{
+            label:function(ctx){
+              var i=ctx.dataIndex;
+              if(ctx.dataset.label.indexOf('淨買賣超')===0){
+                var net=netVals[i],buy=buyVals[i],sell=sellVals[i];
+                var sign=net>=0?'+':'';
+                var verdict=net>=0?'買超':'賣超';
+                return ' '+verdict+' '+sign+net+' 張（買 '+buy+' ／ 賣 '+sell+'）';
+              }
+              var cum=cumVals[i],cs=cum>=0?'+':'';
+              return ' 近90日累計: '+cs+cum+' 張';
+            }
+          }
+        }
+      },
+      scales:{
+        x:{grid:{color:'rgba(49,50,68,0.8)'},
+           ticks:{color:'#6c7086',maxTicksLimit:16,font:{size:11}}},
+        yNet:{position:'left',grid:{color:'rgba(49,50,68,0.6)'},
+           ticks:{color:'#a6adc8',font:{size:11},
+             callback:function(v){return v>=0?'+'+v.toLocaleString():v.toLocaleString()}
+           }},
+        yCum:{position:'right',grid:{display:false},
+           ticks:{color:'#89b4fa',font:{size:11},
+             callback:function(v){return v>=0?'+'+v.toLocaleString():v.toLocaleString()}
+           }}
+      }
+    }
+  });
+})();
+</script>
+</body>
+</html>
